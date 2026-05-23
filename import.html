@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Import Images — The Maker in the Shadows</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #0a0b0f;
+      color: #e8e6e1;
+      font-family: "Share Tech Mono", monospace;
+      padding: 2rem 1.25rem;
+    }
+    main { max-width: 640px; margin: 0 auto; }
+    h1 { font-size: 1rem; letter-spacing: 0.15em; color: #00e5ff; font-weight: 400; }
+    p { color: #8a8790; font-size: 0.75rem; line-height: 1.7; margin: 1rem 0; }
+    .drop {
+      border: 2px dashed #ffb020;
+      padding: 2.5rem 1rem;
+      text-align: center;
+      cursor: pointer;
+      margin: 1.5rem 0;
+    }
+    .drop.dragover { background: rgba(0, 229, 255, 0.08); border-color: #00e5ff; }
+    input { display: none; }
+    ol { font-size: 0.7rem; color: #8a8790; line-height: 1.9; padding-left: 1.2rem; }
+    ol strong { color: #ffb020; }
+    .actions { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.5rem; }
+    button, a.btn {
+      font-family: inherit;
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      padding: 0.65rem 1rem;
+      border: 1px solid #2a2d3a;
+      background: #12141c;
+      color: #00e5ff;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .preview { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; margin-top: 1.5rem; }
+    .preview img { width: 100%; aspect-ratio: 1; object-fit: cover; border: 1px solid #2a2d3a; }
+    .status { margin-top: 1rem; font-size: 0.7rem; color: #ffb020; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>IMPORT YOUR 8 PAGES</h1>
+    <p>Drop exactly 8 images in story order. They’ll preview here, then open the comic with your art loaded in the browser.</p>
+
+    <label class="drop" id="drop">
+      <input type="file" id="file-input" accept="image/*" multiple />
+      Drop 8 images here or click to choose
+    </label>
+
+    <ol>
+      <li><strong>01</strong> City burning — Hondro on rooftop</li>
+      <li><strong>02</strong> Dark laboratory — hooded maker</li>
+      <li><strong>03</strong> Kingdoms above — meeting light beings</li>
+      <li><strong>04</strong> Digital greed — street battle</li>
+      <li><strong>05</strong> Rebuilding — bright white lab</li>
+      <li><strong>06</strong> Extinction — comet over Eternity City</li>
+      <li><strong>07</strong> The fall — fallen in mud</li>
+      <li><strong>08</strong> Eternity — utopian vision</li>
+    </ol>
+
+    <div class="preview" id="preview"></div>
+    <p class="status" id="status"></p>
+
+    <div class="actions">
+      <button type="button" id="open-comic" disabled>Open comic with these images</button>
+      <a class="btn" href="index.html">Back to comic</a>
+    </div>
+  </main>
+
+  <script>
+    const NAMES = [
+      "01-city-collapse",
+      "02-maker-lab",
+      "03-kingdoms-above",
+      "04-digital-greed",
+      "05-rebuilding",
+      "06-extinction",
+      "07-the-fall",
+      "08-eternity",
+    ];
+
+    let urls = [];
+
+    const drop = document.getElementById("drop");
+    const input = document.getElementById("file-input");
+    const preview = document.getElementById("preview");
+    const status = document.getElementById("status");
+    const openBtn = document.getElementById("open-comic");
+
+    function setFiles(files) {
+      const list = Array.from(files).filter((f) => f.type.startsWith("image/")).slice(0, 8);
+      urls.forEach((u) => URL.revokeObjectURL(u));
+      urls = list.map((f) => URL.createObjectURL(f));
+
+      preview.innerHTML = urls
+        .map((u, i) => `<img src="${u}" alt="Page ${i + 1}" title="${NAMES[i]}" />`)
+        .join("");
+
+      status.textContent =
+        list.length === 8
+          ? "8 images ready. Click Open comic."
+          : `${list.length}/8 images — add ${8 - list.length} more.`;
+
+      openBtn.disabled = list.length !== 8;
+    }
+
+    drop.addEventListener("click", () => input.click());
+    input.addEventListener("change", () => setFiles(input.files));
+
+    drop.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      drop.classList.add("dragover");
+    });
+    drop.addEventListener("dragleave", () => drop.classList.remove("dragover"));
+    drop.addEventListener("drop", (e) => {
+      e.preventDefault();
+      drop.classList.remove("dragover");
+      setFiles(e.dataTransfer.files);
+    });
+
+    openBtn.addEventListener("click", () => {
+      sessionStorage.setItem(
+        "maker-comic-pages",
+        JSON.stringify(urls.map((u, i) => ({ name: NAMES[i], url: u })))
+      );
+      window.location.href = "index.html?imported=1";
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Import After — Pages 05–08</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <style>
+    body { margin: 0; min-height: 100vh; background: #0a0b0f; color: #e8e6e1; font-family: "Share Tech Mono", monospace; padding: 2rem 1.25rem; }
+    main { max-width: 560px; margin: 0 auto; }
+    h1 { font-size: 0.85rem; color: #00e5ff; letter-spacing: 0.15em; font-weight: 400; }
+    p, li { color: #8a8790; font-size: 0.72rem; line-height: 1.7; }
+    ol { padding-left: 1.2rem; margin: 1rem 0; }
+    ol strong { color: #ffb020; }
+    .drop { border: 2px dashed #ffb020; padding: 2rem 1rem; text-align: center; margin: 1.5rem 0; cursor: pointer; }
+    input { display: none; }
+    .preview { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; margin-top: 1rem; }
+    .preview img { width: 100%; aspect-ratio: 1; object-fit: cover; border: 1px solid #2a2d3a; }
+    .preview span { display: block; font-size: 0.55rem; text-align: center; color: #ffb020; margin-top: 0.25rem; }
+    button, a.btn { font-family: inherit; font-size: 0.7rem; padding: 0.6rem 1rem; margin-top: 1rem; margin-right: 0.5rem; border: 1px solid #2a2d3a; background: #12141c; color: #00e5ff; text-decoration: none; cursor: pointer; display: inline-block; }
+    button:disabled { opacity: 0.4; }
+    .status { color: #ffb020; margin-top: 0.75rem; font-size: 0.7rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>IMPORT AFTER — PAGES 05–08</h1>
+    <p>Drop <strong>4 images in this order</strong> (continues from First Story):</p>
+    <ol>
+      <li><strong>05</strong> — Bright white lab (Hondro the White, 100% upgrade)</li>
+      <li><strong>06</strong> — Meeting light beings / crystal city</li>
+      <li><strong>07</strong> — Battle vs digital greed monster</li>
+      <li><strong>08</strong> — Utopia — Peace on Ethereum</li>
+    </ol>
+
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept="image/*" multiple />
+      Drop 4 images here or click to choose
+    </label>
+
+    <div class="preview" id="preview"></div>
+    <p class="status" id="status">0 / 4 images</p>
+
+    <button type="button" id="go" disabled>Open After</button>
+    <a class="btn" href="after.html">Back</a>
+    <a class="btn" href="index.html">First Story</a>
+  </main>
+  <script>
+    const LABELS = ["05 Lab", "06 Kingdoms", "07 Greed", "08 Eternity"];
+    let urls = [];
+    const drop = document.getElementById("drop");
+    const file = document.getElementById("file");
+    const preview = document.getElementById("preview");
+    const status = document.getElementById("status");
+    const go = document.getElementById("go");
+
+    function setFiles(files) {
+      const list = Array.from(files).filter((f) => f.type.startsWith("image/")).slice(0, 4);
+      urls.forEach((u) => URL.revokeObjectURL(u));
+      urls = list.map((f) => URL.createObjectURL(f));
+      preview.innerHTML = urls.map((u, i) =>
+        `<div><img src="${u}" alt="" /><span>${LABELS[i]}</span></div>`
+      ).join("");
+      status.textContent = list.length === 4 ? "4 / 4 ready." : `${list.length} / 4 images`;
+      go.disabled = list.length !== 4;
+    }
+
+    drop.onclick = () => file.click();
+    file.onchange = () => setFiles(file.files);
+    drop.ondragover = (e) => e.preventDefault();
+    drop.ondrop = (e) => { e.preventDefault(); setFiles(e.dataTransfer.files); };
+    go.onclick = () => {
+      sessionStorage.setItem("maker-after-pages", JSON.stringify(urls));
+      location.href = "after.html";
+    };
+  </script>
+</body>
+</html>
